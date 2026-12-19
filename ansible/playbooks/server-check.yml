@@ -1,0 +1,28 @@
+---
+- name: SmartInventory Server Configuration
+  hosts: smartinventory
+  become: yes
+
+  tasks:
+    - name: Display server hostname
+      command: hostname
+      changed_when: false
+
+    - name: Check operating system
+      command: cat /etc/os-release
+      changed_when: false
+
+    - name: Ensure Docker service is enabled and running
+      ansible.builtin.systemd:
+        name: docker
+        enabled: yes
+        state: started
+
+    - name: Check Docker service status
+      command: systemctl is-active docker
+      register: docker_status
+      changed_when: false
+
+    - name: Display Docker status
+      debug:
+        msg: "Docker service is {{ docker_status.stdout }}"

@@ -1,0 +1,15 @@
+---
+- name: Ensure Docker service is enabled and running
+  ansible.builtin.systemd:
+    name: docker
+    enabled: yes
+    state: started
+
+- name: Verify Docker service
+  ansible.builtin.command: systemctl is-active docker
+  register: docker_status
+  changed_when: false
+
+- name: Display Docker service status
+  ansible.builtin.debug:
+    msg: "Docker service is {{ docker_status.stdout }}"

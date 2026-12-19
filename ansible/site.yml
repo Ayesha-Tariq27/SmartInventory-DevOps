@@ -1,0 +1,16 @@
+---
+- name: SmartInventory Server Configuration
+  hosts: smartinventory
+  become: yes
+
+  tasks:
+    - name: Display server hostname
+      ansible.builtin.command: hostname
+      changed_when: false
+
+    - name: Check operating system
+      ansible.builtin.command: cat /etc/os-release
+      changed_when: false
+
+  roles:
+    - docker
