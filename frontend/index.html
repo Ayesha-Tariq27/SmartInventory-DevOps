@@ -1,0 +1,360 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Inventory | Management System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">S</div>
+            <div>
+                <h2>SmartStock</h2>
+                <span>INVENTORY SYSTEM</span>
+            </div>
+        </div>
+
+        <p class="menu-label">MAIN MENU</p>
+
+        <nav class="navigation">
+            <a href="#dashboard" class="nav-link active" data-page="dashboard">▦ Dashboard</a>
+            <a href="#products" class="nav-link" data-page="products">▣ Products</a>
+            <a href="#categories" class="nav-link" data-page="categories">▤ Categories</a>
+            <a href="#stock" class="nav-link" data-page="stock">⇅ Stock Management</a>
+            <a href="#transactions" class="nav-link" data-page="transactions">◷ Transactions</a>
+            <a href="#reports" class="nav-link" data-page="reports">▥ Reports</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="#settings" class="nav-link" data-page="settings">⚙ Settings</a>
+            <div class="profile">
+                <div class="avatar">A</div>
+                <div>
+                    <strong>Administrator</strong>
+                    <span>System Admin</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <p class="breadcrumb">Pages / Dashboard</p>
+                <h1>Dashboard Overview</h1>
+            </div>
+
+            <div class="topbar-right">
+                <div class="date-label">Inventory Management</div>
+                <div class="avatar">A</div>
+            </div>
+        </header>
+
+        <!-- Dashboard -->
+        <section id="dashboard" class="page-section active-page">
+
+            <div class="welcome-banner">
+                <div>
+                    <p>WELCOME BACK, ADMIN</p>
+                    <h2>Your inventory at a glance.</h2>
+                    <span>Monitor products, stock levels and inventory performance.</span>
+                </div>
+                <div class="banner-icon">📦</div>
+            </div>
+
+            <!-- Statistics -->
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span>Total Products</span>
+                        <div class="stat-icon green">▣</div>
+                    </div>
+                    <h2 id="totalProducts">0</h2>
+                    <p>Products in inventory</p>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span>Total Stock Units</span>
+                        <div class="stat-icon blue">▤</div>
+                    </div>
+                    <h2 id="totalStock">0</h2>
+                    <p>Units currently available</p>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span>Inventory Value</span>
+                        <div class="stat-icon orange">₨</div>
+                    </div>
+                    <h2 id="inventoryValue">Rs. 0</h2>
+                    <p>Total stock worth</p>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span>System Status</span>
+                        <div class="stat-icon green">✓</div>
+                    </div>
+                    <h2 id="systemStatus" class="status-text">Checking...</h2>
+                    <p>Inventory system running</p>
+                </div>
+
+            </div>
+
+            <!-- Overview -->
+            <div class="content-grid">
+
+                <div class="panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Inventory Overview</h3>
+                            <p>Your current inventory summary</p>
+                        </div>
+                        <span class="live-label">● Live Data</span>
+                    </div>
+
+                    <div class="overview-content">
+                        <div class="overview-circle">📊</div>
+                        <div>
+                            <h2>Inventory Summary</h2>
+                            <p>Product and stock information is updated from your database.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Quick Actions</h3>
+                            <p>Manage your inventory</p>
+                        </div>
+                    </div>
+
+                    <div class="quick-actions">
+                        <a href="#add-product" class="quick-action">
+                            <span>＋</span>
+                            <div>
+                                <strong>Add Product</strong>
+                                <small>Create a new product</small>
+                            </div>
+                        </a>
+
+                        <a href="#products" class="quick-action">
+                            <span>▣</span>
+                            <div>
+                                <strong>View Products</strong>
+                                <small>Manage your inventory</small>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Add Product -->
+        <section id="add-product" class="panel form-panel page-section" data-section="products">
+            <div class="panel-heading">
+                <div>
+                    <h3>Add New Product</h3>
+                    <p>Enter product information to add it to your inventory.</p>
+                </div>
+            </div>
+
+            <form id="productForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Product Name *</label>
+                        <input type="text" id="name" placeholder="e.g. Laptop" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>SKU *</label>
+                        <input type="text" id="sku" placeholder="e.g. LAP-001" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Category ID</label>
+                        <input type="number" id="category_id" placeholder="e.g. 1">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Quantity</label>
+                        <input type="number" id="quantity" placeholder="Enter quantity" min="0" value="0">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Price (Rs.) *</label>
+                        <input type="number" id="price" placeholder="Enter price" min="0" step="0.01" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="primary-btn">＋ Add Product</button>
+            </form>
+        </section>
+
+        <!-- Product Inventory -->
+        <section id="products" class="panel table-panel page-section" data-section="products">
+            <div class="panel-heading">
+                <div>
+                    <h3>Product Inventory</h3>
+                    <p>View and manage all your products.</p>
+                </div>
+                <span class="live-label">● Database Connected</span>
+            </div>
+
+            <div class="table-toolbar">
+                <input type="search" id="productSearch" placeholder="Search products...">
+                <button class="secondary-btn" onclick="loadProducts()">↻ Refresh</button>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>PRODUCT NAME</th>
+                            <th>SKU</th>
+                            <th>QUANTITY</th>
+                            <th>PRICE</th>
+                            <th>ACTIONS</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productTable"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Categories Management -->
+        <section id="categories" class="panel page-section" data-section="categories">
+
+            <div class="panel-heading">
+                <div>
+                    <h3>Category Management</h3>
+                    <p>Create and manage your product categories.</p>
+                </div>
+
+                <span class="live-label">● Database Connected</span>
+            </div>
+
+            <div class="category-form">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Category Name *</label>
+                        <input type="text" id="categoryName"
+                            placeholder="e.g. Electronics">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Description</label>
+                        <input type="text" id="categoryDescription"
+                            placeholder="Enter category description">
+                    </div>
+                </div>
+
+                <button type="button" class="primary-btn"
+                    id="categorySubmitBtn" onclick="addCategory()">
+                    + Add Category
+                </button>
+
+                <button type="button" class="secondary-btn"
+                    id="cancelCategoryEdit" onclick="cancelCategoryEdit()"
+                    hidden>
+                    Cancel Edit
+                </button>
+            </div>
+
+            <div class="table-wrapper category-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>CATEGORY NAME</th>
+                            <th>DESCRIPTION</th>
+                            <th>ACTIONS</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="categoryTable">
+                        <tr>
+                            <td colspan="4">Loading categories...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <section id="stock" class="panel page-section" data-section="stock">
+            <div class="panel-heading">
+                <div><h3>Stock Management</h3><p>Receive or release inventory units.</p></div>
+                <span class="live-label">● Live Stock</span>
+            </div>
+            <form id="stockForm" class="category-form">
+                <div class="form-grid">
+                    <div class="form-group"><label>Product *</label><select id="stockProduct" required></select></div>
+                    <div class="form-group"><label>Transaction *</label><select id="stockType" required><option value="IN">Stock In</option><option value="OUT">Stock Out</option></select></div>
+                    <div class="form-group"><label>Quantity *</label><input type="number" id="stockQuantity" min="1" value="1" required></div>
+                </div>
+                <button type="submit" class="primary-btn">Update Stock</button>
+            </form>
+        </section>
+
+        <section id="transactions" class="panel page-section" data-section="transactions">
+            <div class="panel-heading">
+                <div><h3>Stock Transactions</h3><p>Complete history of stock movements.</p></div>
+                <button class="secondary-btn" type="button" onclick="loadTransactions()">↻ Refresh</button>
+            </div>
+            <div class="table-wrapper"><table><thead><tr><th>ID</th><th>PRODUCT</th><th>TYPE</th><th>QUANTITY</th><th>DATE</th></tr></thead><tbody id="transactionTable"><tr><td colspan="5">Loading transactions...</td></tr></tbody></table></div>
+        </section>
+
+        <section id="reports" class="panel page-section" data-section="reports">
+            <div class="panel-heading">
+                <div><h3>Inventory Reports</h3><p>Actionable inventory health and valuation.</p></div>
+                <button class="secondary-btn" type="button" onclick="loadReports()">↻ Refresh</button>
+            </div>
+            <div class="stats-grid report-grid">
+                <div class="stat-card"><div class="stat-top"><span>Low Stock</span><div class="stat-icon orange">!</div></div><h2 id="lowStockCount">0</h2><p>Products below threshold</p></div>
+                <div class="stat-card"><div class="stat-top"><span>Stock In</span><div class="stat-icon green">↑</div></div><h2 id="stockInCount">0</h2><p>Total incoming units</p></div>
+                <div class="stat-card"><div class="stat-top"><span>Stock Out</span><div class="stat-icon blue">↓</div></div><h2 id="stockOutCount">0</h2><p>Total outgoing units</p></div>
+                <div class="stat-card"><div class="stat-top"><span>Inventory Value</span><div class="stat-icon orange">₨</div></div><h2 id="reportValue">Rs. 0</h2><p>Current stock worth</p></div>
+            </div>
+            <div class="table-wrapper"><table><thead><tr><th>PRODUCT</th><th>SKU</th><th>QUANTITY</th><th>STATUS</th></tr></thead><tbody id="reportTable"><tr><td colspan="4">Loading report...</td></tr></tbody></table></div>
+        </section>
+
+        <section id="settings" class="panel page-section" data-section="settings">
+            <div class="panel-heading"><div><h3>Application Settings</h3><p>Configure system labels and stock alerts.</p></div></div>
+            <form id="settingsForm" class="category-form">
+                <div class="form-grid">
+                    <div class="form-group"><label>Company Name</label><input id="companyName" required></div>
+                    <div class="form-group"><label>Currency Symbol</label><input id="currencySymbol" required></div>
+                    <div class="form-group"><label>Low Stock Threshold</label><input id="lowStockThreshold" type="number" min="0" required></div>
+                    <div class="form-group"><label>Email Notifications</label><select id="emailNotifications"><option value="enabled">Enabled</option><option value="disabled">Disabled</option></select></div>
+                </div>
+                <button type="submit" class="primary-btn">Save Settings</button>
+            </form>
+        </section>
+
+        <footer>
+            © 2026 SmartStock Inventory Management System.
+            <span>Built for smarter inventory management.</span>
+        </footer>
+
+    </main>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
