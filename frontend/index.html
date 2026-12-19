@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Smart Inventory | Management System</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=20261219">
 </head>
 <body>
 
@@ -27,6 +27,8 @@
             <a href="#dashboard" class="nav-link active" data-page="dashboard">▦ Dashboard</a>
             <a href="#products" class="nav-link" data-page="products">▣ Products</a>
             <a href="#categories" class="nav-link" data-page="categories">▤ Categories</a>
+            <a href="#suppliers" class="nav-link" data-page="suppliers">♙ Suppliers</a>
+            <a href="#purchasing" class="nav-link" data-page="purchasing">🛒 Purchasing</a>
             <a href="#stock" class="nav-link" data-page="stock">⇅ Stock Management</a>
             <a href="#transactions" class="nav-link" data-page="transactions">◷ Transactions</a>
             <a href="#reports" class="nav-link" data-page="reports">▥ Reports</a>
@@ -34,13 +36,14 @@
 
         <div class="sidebar-bottom">
             <a href="#settings" class="nav-link" data-page="settings">⚙ Settings</a>
-            <div class="profile">
+            <button type="button" class="profile profile-trigger" onclick="showPage('profile')" aria-label="Open profile">
                 <div class="avatar">A</div>
                 <div>
-                    <strong>Administrator</strong>
+                    <strong class="profile-name">Administrator</strong>
                     <span>System Admin</span>
                 </div>
-            </div>
+                <span class="profile-open">↗</span>
+            </button>
         </div>
     </aside>
 
@@ -55,16 +58,25 @@
 
             <div class="topbar-right">
                 <div class="date-label">Inventory Management</div>
-                <div class="avatar">A</div>
+                <button type="button" class="notification-trigger" onclick="toggleNotifications()" aria-label="Inventory alerts">
+                    🔔 <span id="notificationCount" class="notification-count">0</span>
+                </button>
+                <button type="button" class="avatar avatar-button" onclick="showPage('profile')" aria-label="Open profile">A</button>
             </div>
         </header>
+
+        <div id="notificationPanel" class="notification-panel" hidden>
+            <div class="notification-heading"><strong>Inventory alerts</strong><button type="button" onclick="toggleNotifications()" aria-label="Close alerts">×</button></div>
+            <div id="notificationList"><p>Checking stock levels...</p></div>
+            <button type="button" class="notification-link" onclick="showPage('reports'); toggleNotifications()">View inventory report →</button>
+        </div>
 
         <!-- Dashboard -->
         <section id="dashboard" class="page-section active-page">
 
             <div class="welcome-banner">
                 <div>
-                    <p>WELCOME BACK, ADMIN</p>
+                    <p id="welcomeLabel">WELCOME BACK, ADMIN</p>
                     <h2>Your inventory at a glance.</h2>
                     <span>Monitor products, stock levels and inventory performance.</span>
                 </div>
@@ -142,7 +154,7 @@
                     </div>
 
                     <div class="quick-actions">
-                        <a href="#add-product" class="quick-action">
+                        <a href="#add-product" class="quick-action" onclick="showPage('add-product')">
                             <span>＋</span>
                             <div>
                                 <strong>Add Product</strong>
@@ -150,7 +162,7 @@
                             </div>
                         </a>
 
-                        <a href="#products" class="quick-action">
+                        <a href="#products" class="quick-action" onclick="showPage('products')">
                             <span>▣</span>
                             <div>
                                 <strong>View Products</strong>
@@ -161,6 +173,28 @@
                 </div>
 
             </div>
+
+            <section id="analytics" class="analytics-section">
+                <div class="analytics-heading">
+                    <div><span class="analytics-eyebrow">YOUR BUSINESS AT A GLANCE</span><h2>Inventory analytics</h2><p>Live movement, category mix and highest-value products.</p></div>
+                    <button class="secondary-btn" type="button" onclick="loadAnalytics()">↻ Refresh analytics</button>
+                </div>
+                <div class="analytics-grid">
+                    <article class="chart-card movement-card">
+                        <div class="chart-heading"><div><h3>Stock movement</h3><p>Units moved · last 7 days</p></div><div id="movementTotal" class="chart-highlight">0 units</div></div>
+                        <div id="movementChart" class="chart-area" role="img" aria-label="Stock movement bar chart"></div>
+                        <div class="chart-legend"><span><i class="legend-in"></i>Stock in</span><span><i class="legend-out"></i>Stock out</span></div>
+                    </article>
+                    <article class="chart-card category-card">
+                        <div class="chart-heading"><div><h3>Category mix</h3><p>Inventory value by category</p></div></div>
+                        <div class="category-chart-layout"><div id="categoryChart" class="donut-chart" role="img" aria-label="Inventory value by category"></div><div id="categoryLegend" class="category-legend"></div></div>
+                    </article>
+                    <article class="chart-card top-products-card">
+                        <div class="chart-heading"><div><h3>Top inventory value</h3><p>Products with the highest stock value</p></div><span class="chart-trophy">✦</span></div>
+                        <div id="topProductsChart" class="top-products-list"></div>
+                    </article>
+                </div>
+            </section>
 
         </section>
 
@@ -186,8 +220,10 @@
                     </div>
 
                     <div class="form-group">
-                        <label>Category ID</label>
-                        <input type="number" id="category_id" placeholder="e.g. 1">
+                        <label>Category</label>
+                        <select id="category_id">
+                            <option value="">Uncategorized</option>
+                        </select>
                     </div>
 
                     <div class="form-group">
@@ -297,6 +333,45 @@
 
         </section>
 
+        <section id="suppliers" class="panel page-section" data-section="suppliers">
+            <div class="panel-heading">
+                <div><h3>Supplier directory</h3><p>Keep supplier contacts and purchase history together.</p></div>
+                <button type="button" class="secondary-btn" onclick="loadSuppliers()">↻ Refresh</button>
+            </div>
+            <form id="supplierForm" class="category-form">
+                <div class="form-grid">
+                    <div class="form-group"><label>Supplier name *</label><input id="supplierName" maxlength="150" required placeholder="e.g. Northstar Wholesale"></div>
+                    <div class="form-group"><label>Contact person</label><input id="supplierContact" maxlength="100" placeholder="Contact name"></div>
+                    <div class="form-group"><label>Email</label><input id="supplierEmail" type="email" maxlength="150" placeholder="supplier@example.com"></div>
+                    <div class="form-group"><label>Phone</label><input id="supplierPhone" type="tel" maxlength="40" placeholder="+92 300 0000000"></div>
+                    <div class="form-group"><label>Address</label><input id="supplierAddress" maxlength="500" placeholder="Business address"></div>
+                </div>
+                <div class="button-row">
+                    <button id="supplierSubmit" type="submit" class="primary-btn">＋ Add supplier</button>
+                    <button id="supplierCancel" type="button" class="secondary-btn" onclick="cancelSupplierEdit()" hidden>Cancel edit</button>
+                </div>
+            </form>
+            <div class="table-wrapper"><table><thead><tr><th>SUPPLIER</th><th>CONTACT</th><th>EMAIL / PHONE</th><th>PURCHASES</th><th>ACTIONS</th></tr></thead><tbody id="supplierTable"><tr><td colspan="5">Loading suppliers...</td></tr></tbody></table></div>
+        </section>
+
+        <section id="purchasing" class="panel page-section" data-section="purchasing">
+            <div class="panel-heading">
+                <div><h3>Receive a purchase</h3><p>Record supplier delivery and update on-hand stock in one step.</p></div>
+                <span class="live-label">● Stock is updated automatically</span>
+            </div>
+            <form id="purchaseForm" class="category-form">
+                <div class="form-grid">
+                    <div class="form-group"><label>Supplier *</label><select id="purchaseSupplier" required></select></div>
+                    <div class="form-group"><label>Product *</label><select id="purchaseProduct" required></select></div>
+                    <div class="form-group"><label>Quantity received *</label><input id="purchaseQuantity" type="number" min="1" value="1" required></div>
+                    <div class="form-group"><label>Unit cost *</label><input id="purchaseUnitCost" type="number" min="0" step="0.01" value="0" required></div>
+                </div>
+                <button type="submit" class="primary-btn">Receive purchase &amp; update stock</button>
+            </form>
+            <div class="panel-heading purchase-history-heading"><div><h3>Purchase history</h3><p>Recently received supplier deliveries.</p></div><button type="button" class="secondary-btn" onclick="loadPurchases()">↻ Refresh</button></div>
+            <div class="table-wrapper"><table><thead><tr><th>DATE</th><th>SUPPLIER</th><th>PRODUCT</th><th>QUANTITY</th><th>UNIT COST</th><th>TOTAL</th></tr></thead><tbody id="purchaseTable"><tr><td colspan="6">Loading purchases...</td></tr></tbody></table></div>
+        </section>
+
         <section id="stock" class="panel page-section" data-section="stock">
             <div class="panel-heading">
                 <div><h3>Stock Management</h3><p>Receive or release inventory units.</p></div>
@@ -315,7 +390,10 @@
         <section id="transactions" class="panel page-section" data-section="transactions">
             <div class="panel-heading">
                 <div><h3>Stock Transactions</h3><p>Complete history of stock movements.</p></div>
-                <button class="secondary-btn" type="button" onclick="loadTransactions()">↻ Refresh</button>
+                <div class="button-row">
+                    <button class="secondary-btn" type="button" onclick="loadTransactions()">↻ Refresh</button>
+                    <button class="primary-btn" type="button" onclick="exportTransactions()">Export CSV</button>
+                </div>
             </div>
             <div class="table-wrapper"><table><thead><tr><th>ID</th><th>PRODUCT</th><th>TYPE</th><th>QUANTITY</th><th>DATE</th></tr></thead><tbody id="transactionTable"><tr><td colspan="5">Loading transactions...</td></tr></tbody></table></div>
         </section>
@@ -323,7 +401,10 @@
         <section id="reports" class="panel page-section" data-section="reports">
             <div class="panel-heading">
                 <div><h3>Inventory Reports</h3><p>Actionable inventory health and valuation.</p></div>
-                <button class="secondary-btn" type="button" onclick="loadReports()">↻ Refresh</button>
+                <div class="button-row">
+                    <button class="secondary-btn" type="button" onclick="loadReports()">↻ Refresh</button>
+                    <button class="primary-btn" type="button" onclick="exportReport()">Export CSV</button>
+                </div>
             </div>
             <div class="stats-grid report-grid">
                 <div class="stat-card"><div class="stat-top"><span>Low Stock</span><div class="stat-icon orange">!</div></div><h2 id="lowStockCount">0</h2><p>Products below threshold</p></div>
@@ -347,6 +428,29 @@
             </form>
         </section>
 
+        <section id="profile" class="panel page-section" data-section="profile">
+            <div class="profile-cover">
+                <div class="profile-large-avatar" id="profileInitial">A</div>
+                <div><span class="profile-eyebrow">MY ACCOUNT</span><h2 id="profileHeading">Administrator</h2><p>Manage your contact details and workspace identity.</p></div>
+            </div>
+            <div class="profile-summary">
+                <div><span>Account role</span><strong>System Admin</strong></div>
+                <div><span>Workspace</span><strong id="profileWorkspace">SmartStock</strong></div>
+                <div><span>Access</span><strong>Inventory management</strong></div>
+            </div>
+            <form id="profileForm" class="category-form">
+                <div class="panel-heading"><div><h3>Profile details</h3><p>This profile is shared for this installation; sign-in and per-user access are not configured.</p></div></div>
+                <div class="form-grid">
+                    <div class="form-group"><label>Display name *</label><input id="profileName" maxlength="100" required placeholder="Your name"></div>
+                    <div class="form-group"><label>Email address</label><input id="profileEmail" type="email" maxlength="150" placeholder="name@example.com"></div>
+                    <div class="form-group"><label>Phone</label><input id="profilePhone" type="tel" maxlength="40" placeholder="+1 555 0100"></div>
+                    <div class="form-group"><label>Timezone</label><select id="profileTimezone"><option value="Asia/Karachi">Asia/Karachi (PKT)</option><option value="UTC">UTC</option><option value="America/New_York">America/New_York (ET)</option><option value="Europe/London">Europe/London (GMT/BST)</option></select></div>
+                </div>
+                <button type="submit" class="primary-btn">Save profile</button>
+                <span id="profileSaveStatus" class="save-status" role="status"></span>
+            </form>
+        </section>
+
         <footer>
             © 2026 SmartStock Inventory Management System.
             <span>Built for smarter inventory management.</span>
@@ -355,6 +459,6 @@
     </main>
 </div>
 
-<script src="script.js"></script>
+<script src="script.js?v=20261219"></script>
 </body>
 </html>
