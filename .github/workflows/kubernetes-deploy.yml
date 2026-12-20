@@ -1,0 +1,63 @@
+name: SmartInventory Kubernetes CI/CD
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Build and Deploy to K3s
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build backend image
+        run: |
+          docker build \
+            -t docker.io/library/smartinventory-devops-backend:${GITHUB_SHA} \
+            -f backend/dockerfile backend
+
+      - name: Build frontend image
+        run: |
+          docker build \
+            -t docker.io/library/smartinventory-devops-frontend:${GITHUB_SHA} \
+            -f frontend/Dockerfile frontend
+
+      - name: Import images into K3s
+        run: |
+          docker save docker.io/library/smartinventory-devops-backend:${GITHUB_SHA} -o /tmp/backend-image.tar
+          sudo -n /usr/local/bin/k3s ctr images import /tmp/backend-image.tar
+          rm -f /tmp/backend-image.tar
+
+          docker save docker.io/library/smartinventory-devops-frontend:${GITHUB_SHA} -o /tmp/frontend-image.tar
+          sudo -n /usr/local/bin/k3s ctr images import /tmp/frontend-image.tar
+          rm -f /tmp/frontend-image.tar
+
+      - name: Deploy backend to Kubernetes
+        run: |
+          kubectl --kubeconfig=/home/ayesha/.kube/config \
+            set image deployment/backend \
+            backend=docker.io/library/smartinventory-devops-backend:${GITHUB_SHA} \
+            -n smartinventory
+
+      - name: Deploy frontend to Kubernetes
+        run: |
+          kubectl --kubeconfig=/home/ayesha/.kube/config \
+            set image deployment/frontend \
+            frontend=docker.io/library/smartinventory-devops-frontend:${GITHUB_SHA} \
+            -n smartinventory
+
+      - name: Verify Kubernetes rollout
+        run: |
+          kubectl --kubeconfig=/home/ayesha/.kube/config \
+            rollout status deployment/backend -n smartinventory --timeout=180s
+
+          kubectl --kubeconfig=/home/ayesha/.kube/config \
+            rollout status deployment/frontend -n smartinventory --timeout=180s
+
+          kubectl --kubeconfig=/home/ayesha/.kube/config \
+            get deployments,pods -n smartinventory
